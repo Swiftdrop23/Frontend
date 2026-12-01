@@ -11,7 +11,7 @@ const common: NavItem[] = [["Profile", "profile"]];
 
 export const NAV: Record<Role, NavConfig> = {
   CUSTOMER: { base: "/customer", items: [["Create Delivery", "create-delivery"], ["Live Tracking", "live-tracking"], ["Delivery History", "delivery-history"], ["Cancel Delivery", "cancel-delivery"], ...common] },
-  MERCHANT: { base: "/merchant", items: [["Orders", "orders"], ["Connect shop", "api-keys"], ["Webhooks", "webhooks"], ...common] },
+  MERCHANT: { base: "/merchant", items: [["Orders", "orders"], ["Connect shop", "api-keys"], ["Delivery updates", "webhooks"], ...common] },
   COURIER: { base: "/courier", items: [["My Deliveries", "deliveries"], ["Pickups & Drops", "route-map"],["My Cash", "cash"], ...common] },
   DISPATCHER: { base: "/dispatcher", items: [["Unassigned Parcels", "unassigned-parcels"], ["Courier Workloads", "courier-workloads"],["Courier Cash", "courier-cash"], ...common] },
   ADMIN: {
