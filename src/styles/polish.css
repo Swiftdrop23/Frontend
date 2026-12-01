@@ -1,8 +1,3 @@
-/*
- * Member 10: app-wide visual polish. Loaded after index.css, so it refines the shared look of every role's
- * pages (sidebar, top bar, cards, buttons, inputs, tables, badges, notices) without changing any page code.
- * Navy / orange theme stays the same.
- */
 :root {
   --navy: #121828;
   --navy-2: #1b2438;
@@ -29,7 +24,6 @@ body {
 }
 ::selection { background: rgba(249, 115, 22, .22); }
 
-/* ---- Dashboard shell ---------------------------------------------------- */
 body .dash { grid-template-columns: 220px 1fr; background: var(--bg); }
 body .side { background: var(--navy); box-shadow: inset -1px 0 0 rgba(255, 255, 255, .04); }
 body .side-brand { height: 64px; padding: 0 20px; background: transparent; font-size: 22px; font-weight: 800; letter-spacing: -.5px; border-bottom: 1px solid rgba(255, 255, 255, .06); gap: 2px; }
@@ -138,20 +132,16 @@ body .links a { font-weight: 500; }
   body .content .card dl:not([class]) dd { margin-bottom: 10px; }
 }
 
-/* ---- Bigger, roomier layout (wider sidebar, more spacing, text about +2px) ----
- * Page styles set their sizes in px, so the content area is scaled with CSS zoom (14px -> 16px, about 1.14x)
- * instead of editing every page. Maps are zoomed back to 1x so map clicks and pins stay exact.
- */
-body .dash { grid-template-columns: 260px 1fr; }
-body .side-brand { height: 74px; padding: 0 24px; font-size: 30px; letter-spacing: -.8px; }
-body .side-role { margin: 18px 24px 8px; font-size: 12px; }
-body .side nav { padding: 6px 12px 18px; gap: 6px; }
-body .side-link { padding: 12px 16px; font-size: 16.5px; }
-body .topbar { height: 70px; padding: 0 32px; }
-body .topbar h1 { font-size: 21px; }
-body .topbar-user { font-size: 16.5px; gap: 14px; }
-body .topbar-user .btn-outline { height: 40px; padding: 0 18px; font-size: 15.5px; }
-body .avatar { width: 38px; height: 38px; font-size: 16px; }
+body .dash { grid-template-columns: 236px 1fr; }
+body .side-brand { height: 64px; padding: 0 22px; font-size: 24px; letter-spacing: -.6px; }
+body .side-role { margin: 16px 22px 6px; font-size: 11px; }
+body .side nav { padding: 18px 12px 18px; gap: 4px; }
+body .side-link { padding: 10px 14px; font-size: 15px; }
+body .topbar { height: 64px; padding: 0 28px; }
+body .topbar h1 { font-size: 19px; }
+body .topbar-user { font-size: 15px; gap: 12px; }
+body .topbar-user .btn-outline { height: 36px; padding: 0 16px; font-size: 14px; }
+body .avatar { width: 34px; height: 34px; font-size: 15px; }
 
 /* more room between buttons and form rows */
 body .row, body .notification-actions, body .notification-toolbar, body .admin-form-actions, body .admin-page-actions,
@@ -161,17 +151,23 @@ body .field { margin-bottom: 20px; }
 body .admin-form > .admin-field { margin-bottom: 20px; }
 body .admin-form-grid { gap: 20px 24px; }
 
+:root { --ui-scale: 1; --page-scale: 0.86; }
+
 @media (min-width: 801px) {
-  body .content { zoom: 1.14; padding: 24px 28px 48px; }
-  body .content .leaflet-container { zoom: 0.877; }
-  body .auth-panel, body .dm-main, body .dm-header { zoom: 1.14; }
+  body .content { zoom: calc(var(--ui-scale) * var(--page-scale)); padding: 24px 28px 48px; }
+  /* Create Delivery, Cancel Delivery: undo the page shrink so they stay at --ui-scale */
+  body .content .m2-delivery { zoom: calc(1 / var(--page-scale)); }
+  /* Maps back to 1x so pins and clicks stay exact */
+  body .content .leaflet-container { zoom: calc(1 / (var(--ui-scale) * var(--page-scale))); }
+  body .content .m2-delivery .leaflet-container { zoom: calc(1 / var(--ui-scale)); }
+  body .auth-panel, body .dm-main, body .dm-header { zoom: var(--ui-scale); }
 }
+
 @media (max-width: 800px) {
   body { font-size: 17px; }
   body .side-link { font-size: 15.5px; }
 }
 
-/* ---- Balanced pages: content blocks with a max width sit in the middle, not stuck to the left ---- */
 body .content > * { margin-left: auto; margin-right: auto; }
 
 /* ---- SwiftDrop AI assistant: larger, easier to read ------------------- */
@@ -231,3 +227,20 @@ body .sd-alert-email input:focus { outline: none; border-color: var(--orange); b
 body .sd-alert-email input[aria-invalid="true"] { border-color: #f1c0bc; }
 body .sd-alert-email-hint { color: var(--muted); font-size: 13px; }
 body .sd-alert-email-err { color: var(--err); font-size: 13px; }
+
+/* ---- Password fields: show / hide eye button inside the input ---------- */
+body .password-wrap { position: relative; }
+body .password-wrap input { width: 100%; padding-right: 48px; }
+body .password-wrap input::-ms-reveal { display: none; }
+body .password-eye {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: 8px; background: transparent; color: #667085; cursor: pointer;
+}
+body .password-eye:hover { background: #f2f4f7; color: var(--ink); }
+body .password-eye:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* ---- Correctly filled fields: green border and glow -------------------- */
+body .field.is-valid input,
+body .field.is-valid input:hover,
+body .field.is-valid input:focus { border-color: #12b76a; box-shadow: 0 0 0 3px rgba(18, 183, 106, .18); }

@@ -5,7 +5,7 @@ import AuthLayout from "../../components/AuthLayout";
 import Field from "../../components/Field";
 import type { FieldChange } from "../../components/Field";
 import { resetPassword } from "../../api/auth";
-import { isStrong } from "../../utils/validate";
+import { isStrong, PASSWORD_RULE } from "../../utils/validate";
 import { errMessage } from "../../utils/errors";
 
 interface Fields {
@@ -26,7 +26,7 @@ export default function ResetPassword() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const er: Partial<Fields> = {};
-    if (!isStrong(f.password)) er.password = "Use at least 8 characters with letters and numbers.";
+    if (!isStrong(f.password)) er.password = PASSWORD_RULE;
     if (f.confirm !== f.password) er.confirm = "Passwords do not match.";
     setErrors(er);
     setMsg("");
@@ -46,7 +46,7 @@ export default function ResetPassword() {
     <AuthLayout title="Set a new password">
       {msg && <div className="notice error" role="alert">{msg}</div>}
       <form onSubmit={submit} noValidate>
-        <Field label="New password" name="password" type="password" placeholder="At least 8 characters" autoComplete="new-password" value={f.password} onChange={set} error={errors.password} />
+        <Field label="New password" name="password" type="password" placeholder="Letters, numbers and a symbol" autoComplete="new-password" value={f.password} onChange={set} error={errors.password} />
         <Field label="Confirm new password" name="confirm" type="password" placeholder="Re-enter password" autoComplete="new-password" value={f.confirm} onChange={set} error={errors.confirm} />
         <button className="btn primary" disabled={busy}>{busy ? "Saving..." : "Reset password"}</button>
       </form>

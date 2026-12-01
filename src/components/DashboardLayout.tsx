@@ -4,10 +4,6 @@ import { getUser, logout as signOut } from "../api/auth";
 import type { Role } from "../types";
 import AssistantWidget from "./assistant/AssistantWidget";
 
-const ROLE_LABEL: Record<Role, string> = {
-  CUSTOMER: "Customer", MERCHANT: "Merchant", COURIER: "Courier", DISPATCHER: "Dispatcher", ADMIN: "Admin",
-};
-
 const EXTRA_TITLES: Record<string, string> = {
   "profile/change-password": "Change Password",
   "zones-pricing/add-zone": "Add Zone",
@@ -41,7 +37,6 @@ export default function DashboardLayout({ role }: { role: Role }) {
     <div className="dash">
       <aside className="side">
         <div className="side-brand">SwiftDrop</div>
-        <span className="side-role">{ROLE_LABEL[role]} portal</span>
         <nav aria-label="Main">
           {cfg.items.map(([label, path]) => (
             <NavLink key={path} to={`${cfg.base}/${path}`} className={({ isActive }) => "side-link" + (isActive ? " active" : "")}>
