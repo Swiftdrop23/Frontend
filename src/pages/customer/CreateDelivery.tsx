@@ -16,6 +16,8 @@ import "../../components/map/map.css";
 import { NO_ALERTS, saveAlertsQuietly, savePinsQuietly } from "../../api/liveMap";
 import type { ParcelPins, RecipientAlertSettings } from "../../api/liveMap";
 import RecipientAlertOptions from "../../components/map/RecipientAlertOptions";
+import PaymentChoice from "../../components/delivery/PaymentChoice";
+import type { PaymentMethod } from "../../api/payments";
 
 const initialDetails = {
   pickupAddress: "", dropoffAddress: "", weight: "", length: "", width: "", height: "",
@@ -40,10 +42,9 @@ function validate(details: Details) {
 
 export default function CreateDelivery() {
   const [details, setDetails] = useState(initialDetails);
-  // Optional exact locations pinned on the map (Member 10); saved after the delivery is confirmed.
   const [pins, setPins] = useState<ParcelPins>({ pickup: null, dropoff: null });
-  // Optional SMS alerts to the recipient, chosen by the sender (Member 10).
   const [alerts, setAlerts] = useState<RecipientAlertSettings>(NO_ALERTS);
+  const [payment, setPayment] = useState<PaymentMethod>("CASH");
   const [errors, setErrors] = useState<Partial<Record<keyof Details, string>>>({});
   const [step, setStep] = useState("details");
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
@@ -146,7 +147,7 @@ export default function CreateDelivery() {
     confirmationInFlight.current = true;
     setConfirming(true); setNotice("");
     try {
-      const result = await confirmDelivery(attempt.quoteId, attempt.recipient, attempt.fee);
+      const result = await confirmDelivery(attempt.quoteId, attempt.recipient, attempt.fee, payment);
       setReceipt(result); setUncertain(false);
       void savePinsQuietly(result.trackingNumber, pins);
       void saveAlertsQuietly(result.trackingNumber, alerts);
@@ -186,6 +187,7 @@ export default function CreateDelivery() {
       <dl className="delivery-summary">
         <div><dt>Status</dt><dd><span className="delivery-status is-success">{receipt.status}</span></dd></div>
         <div><dt>Accepted fee</dt><dd>{receipt.fee.currency} {receipt.fee.amount}</dd></div>
+        <div><dt>Payment</dt><dd>{payment === "CASH" ? "Cash on pickup: pay the courier when they collect the parcel" : "Paid online"}</dd></div>
       </dl>
       <p className="hint">Keep your tracking number for reference. This receipt records the creation of your delivery.</p>
       <p className="hint">On the pickup day you will get a notification when your courier starts coming, and you can follow them live in Live Tracking.</p>
@@ -225,6 +227,7 @@ export default function CreateDelivery() {
                 <div><dt>Recipient phone</dt><dd>{details.recipientPhone.trim()}</dd></div>
                 <div><dt>Email updates to the recipient</dt><dd>{[alerts.pickedUp && "Picked up", alerts.outForDelivery && "Out for delivery", alerts.delivered && "Delivered"].filter(Boolean).join(", ") || "None"}</dd></div>
               </dl>
+              <PaymentChoice value={payment} onChange={setPayment} disabled={confirming || uncertain} />
               <p className="hint">These details are held only on this page. Leaving or refreshing clears them.</p>
               <Button type="button" block disabled={confirming || uncertain} onClick={editDetails}>Back to edit details</Button>
             </>

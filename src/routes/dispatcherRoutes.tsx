@@ -6,6 +6,7 @@ import DispatcherNotifications from "../pages/dispatcher/DispatcherNotifications
 import UnassignedParcelsPage from "../pages/dispatcher/UnassignedParcelsPage";
 import { accountRoutes } from "./accountRoutes";
 import type { PageRoute } from "./pageRoute";
+import DispatcherCashPage from "../pages/dispatcher/DispatcherCashPage";
 
 export const dispatcherRoutes: PageRoute[] = [
   { path: "unassigned-parcels", element: <UnassignedParcelsPage /> },
@@ -16,6 +17,7 @@ export const dispatcherRoutes: PageRoute[] = [
   { path: "courier-workloads", element: <CourierWorkloadsPage /> },
   { path: "courier-workloads/:courierId", element: <CourierDetailPage /> },
   { path: "all-parcels", element: <AllParcelsPage /> },
+  { path: "courier-cash", element: <DispatcherCashPage /> },
   { path: "notifications", element: <DispatcherNotifications /> },
   ...accountRoutes("DISPATCHER"),
 ];

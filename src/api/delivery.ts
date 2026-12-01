@@ -105,9 +105,9 @@ function receiptResponse(receipt: unknown, quoteId: string): DeliveryReceipt {
   return { quoteId, deliveryId: receipt.deliveryId, trackingNumber: receipt.trackingNumber,
     status: "CREATED", fee: receipt.fee, createdAt: receipt.createdAt };
 }
-
-export async function confirmDelivery(quoteId: string, recipient: Recipient, reviewedFee: Fee): Promise<DeliveryReceipt> {
-  const receipt = receiptResponse(await request("customer/deliveries", { quoteId, recipient }), quoteId);
+export async function confirmDelivery(quoteId: string, recipient: Recipient, reviewedFee: Fee,
+  paymentMethod: "CASH" | "ONLINE" = "CASH"): Promise<DeliveryReceipt> {
+  const receipt = receiptResponse(await request("customer/deliveries", { quoteId, recipient, paymentMethod }), quoteId);
   if (!sameFee(receipt.fee, reviewedFee)) throw invalidResponse();
   return receipt;
 }

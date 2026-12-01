@@ -69,7 +69,7 @@ describe("Delivery API client", () => {
       status: "CREATED", fee: { ...fee, amount: "2.8800" }, createdAt: "2026-11-09T12:00:00Z" }, 201));
     vi.stubGlobal("fetch", fetch);
     await confirmDelivery(quote.quoteId, recipient, fee);
-    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ quoteId: quote.quoteId, recipient });
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ quoteId: quote.quoteId, recipient, paymentMethod: "CASH" });
   });
 
   it("rejects an incomplete or incorrectly priced creation response rather than claiming success", async () => {
