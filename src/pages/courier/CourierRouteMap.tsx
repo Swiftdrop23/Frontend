@@ -3,6 +3,9 @@ import type { FormEvent } from "react";
 import { liveMapApi, navigationUrl, telUrl, VEHICLE_TYPES } from "../../api/liveMap";
 import type { CourierProfile, CourierStop } from "../../api/liveMap";
 import { updateStatus } from "../../features/courier/courierApi";
+import { paymentsApi, money } from "../../api/payments";
+import type { DuePayment } from "../../api/payments";
+import "../../styles/payments.css";
 import "../../components/map/map.css";
 
 const SEND_EVERY_MS = 15000;
@@ -14,16 +17,13 @@ const STATUS_LABEL: Record<string, string> = {
   OUT_FOR_DELIVERY: "Out for delivery",
 };
 
-/**
- * Courier "Pickups & Drops": no map on this page, only one-tap Google Maps navigation (destination
- * already filled in), call buttons, and "Start pickup", which notifies the customer and shares the
- * courier's live location with that customer until the parcel is picked up.
- */
 export default function CourierRouteMap() {
   const [stops, setStops] = useState<CourierStop[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [fees, setFees] = useState<Record<string, DuePayment>>({});
+  const [cashTicked, setCashTicked] = useState<Record<string, boolean>>({});
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [lastSent, setLastSent] = useState<Date | null>(null);
   const watchId = useRef<number | null>(null);
@@ -33,6 +33,8 @@ export default function CourierRouteMap() {
     try {
       setStops(await liveMapApi.stops());
       setError(null);
+      const due = await paymentsApi.due().catch(() => [] as DuePayment[]);
+      setFees(Object.fromEntries(due.filter((p) => p.kind === "DELIVERY_FEE").map((p) => [p.trackingNumber, p])));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your pickups and drops.");
     }
@@ -94,6 +96,10 @@ export default function CourierRouteMap() {
   async function markPickedUp(stop: CourierStop) {
     setBusy(stop.deliveryId); setNotice(null);
     try {
+      const fee = fees[stop.trackingNumber];
+      if (fee && fee.method === "CASH" && fee.status === "PENDING") {
+        await paymentsApi.collect(fee.paymentId);
+      }
       await updateStatus(stop.deliveryId, { status: "PICKED_UP", version: stop.version, recipientName: "", failureReason: "", note: "" });
       await liveMapApi.endTrip(stop.deliveryId).catch(() => undefined);
       setNotice(`${stop.trackingNumber} marked as picked up. Live tracking for the customer has ended.`);
@@ -134,12 +140,15 @@ export default function CourierRouteMap() {
           </header>
           <p className="sd-trip-place"><small>Pick up from</small>{stop.senderName ?? "Customer"} · {stop.pickupAddress ?? "Address not recorded"}</p>
           <p className="sd-trip-pin">{stop.pickup ? "📍 Exact location pinned by the customer" : "No map pin: navigation goes to the town; call the customer for directions."}</p>
+          <PickupFee fee={fees[stop.trackingNumber]} ticked={Boolean(cashTicked[stop.trackingNumber])}
+            onTick={(on) => setCashTicked((t) => ({ ...t, [stop.trackingNumber]: on }))} />
           <div className="sd-route-actions">
             {!stop.tripActive ? (
               <button type="button" className="start" disabled={busy === stop.deliveryId} onClick={() => void startPickup(stop)}>Start pickup</button>
             ) : (
-              <button type="button" className="done" disabled={busy === stop.deliveryId} onClick={() => void markPickedUp(stop)}>Mark picked up</button>
-            )}
+              <button type="button" className="done" disabled={busy === stop.deliveryId || mustCollect(fees[stop.trackingNumber], cashTicked[stop.trackingNumber])} onClick={() => void markPickedUp(stop)}>Mark picked up</button>
+          )}
+            
             <a className="pickup" href={navigationUrl(stop.pickupAddress, stop.pickup)} target="_blank" rel="noreferrer">Navigate to pickup</a>
             {stop.senderPhone && <a className="call" href={telUrl(stop.senderPhone)}>Call customer</a>}
           </div>
@@ -164,6 +173,39 @@ export default function CourierRouteMap() {
         </article>
       ))}
     </div>
+  );
+}
+/** True while a cash fee is still unpaid and the courier has not ticked that they received it. */
+function mustCollect(fee: DuePayment | undefined, ticked: boolean | undefined): boolean {
+  return Boolean(fee && fee.method === "CASH" && fee.status === "PENDING" && !ticked);
+}
+
+/** The delivery fee on a pickup card: cash to collect (with a tick box), or already paid. */
+function PickupFee({ fee, ticked, onTick }: { fee?: DuePayment; ticked: boolean; onTick: (on: boolean) => void }) {
+  if (!fee) return null;
+  const amount = money(fee.amount, fee.currency);
+  if (fee.status !== "PENDING") {
+    return (
+      <div className="pay-collect paid">
+        <small>{fee.method === "ONLINE" ? "Paid online" : "Cash collected"}</small>
+        <b>{amount}</b>
+      </div>
+    );
+  }
+  if (fee.method === "ONLINE") {
+    return <div className="pay-collect"><small>Online payment not complete yet. Don't pick up.</small><b>{amount}</b></div>;
+  }
+  return (
+    <>
+      <div className="pay-collect">
+        <small>Collect the delivery fee from the sender (cash on pickup)</small>
+        <b>{amount}</b>
+      </div>
+      <label className="pay-confirm">
+        <input type="checkbox" checked={ticked} onChange={(e) => onTick(e.target.checked)} />
+        <span>I received <strong>{amount}</strong> in cash from the sender.</span>
+      </label>
+    </>
   );
 }
 

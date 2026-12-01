@@ -1,0 +1,65 @@
+/* Payments, part 1 (cash): customer payment choice, courier cash, dispatcher courier cash. */
+
+/* ---- Customer: payment method cards on the Review step ---------------- */
+.pay-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.pay-option {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 16px;
+  border: 2px solid var(--line-soft, #e8ebf2); border-radius: 14px; background: #fff;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.pay-option:hover:not(:disabled) { border-color: #fdba74; }
+.pay-option[aria-checked="true"] { border-color: var(--orange, #f97316); background: var(--orange-soft, #fff4eb); }
+.pay-option:disabled { cursor: not-allowed; opacity: .6; }
+.pay-option:focus-visible { outline: none; box-shadow: var(--ring); }
+.pay-option-top { display: flex; align-items: center; justify-content: space-between; }
+.pay-option-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff4eb; color: #c2410c; }
+.pay-option-icon.online { background: #eef4ff; color: #3538cd; }
+.pay-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #98a2b3; background: #fff; box-sizing: border-box; }
+.pay-option[aria-checked="true"] .pay-dot { border: 6px solid var(--orange, #f97316); }
+.pay-option strong { font-size: 16px; }
+.pay-option span.pay-desc { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.pay-tag { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 600; }
+.pay-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid #efd3ad; border-radius: 12px; background: #fff8ed; color: #75430d; font-size: 14px; line-height: 1.6; }
+
+/* ---- Courier: amount to collect on a pickup card ----------------------- */
+.pay-collect { display: flex; flex-direction: column; gap: 4px; padding: 14px; margin: 10px 0; border-radius: 12px; background: #fff8ed; border: 1px solid #efd3ad; }
+.pay-collect small { color: #75430d; font-size: 13px; font-weight: 600; }
+.pay-collect b { font-size: 24px; letter-spacing: -.02em; color: var(--ink); }
+.pay-collect.paid { background: #ecfdf3; border-color: #abefc6; }
+.pay-collect.paid small { color: #05603a; }
+.pay-confirm { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; margin: 6px 0 10px; cursor: pointer; }
+.pay-confirm input { width: 20px; height: 20px; margin: 0; accent-color: #067647; flex-shrink: 0; }
+
+/* ---- Shared page pieces (courier My Cash, dispatcher Courier Cash) ----- */
+.pay-page { display: flex; flex-direction: column; gap: 20px; }
+.pay-page h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; color: var(--ink); }
+.pay-page .pay-sub { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.pay-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.pay-stat { background: #fff; border: 1px solid var(--line-soft, #e8ebf2); border-radius: 14px; box-shadow: var(--shadow-sm); padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.pay-stat.dark { background: var(--navy, #121828); border-color: var(--navy, #121828); color: #fff; }
+.pay-stat small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pay-stat.dark small, .pay-stat.dark span { color: #c3cadb; }
+.pay-stat b { font-size: 30px; letter-spacing: -.03em; }
+.pay-stat span { font-size: 14px; color: var(--muted); }
+.pay-card { background: #fff; border: 1px solid var(--line-soft, #e8ebf2); border-radius: 14px; box-shadow: var(--shadow-sm); padding: 20px; }
+.pay-card h3 { margin: 0 0 12px; font-size: 18px; }
+.pay-table-wrap { overflow-x: auto; }
+.pay-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+.pay-table th { text-align: left; padding: 10px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: #f9fafb; }
+.pay-table td { padding: 13px 12px; border-bottom: 1px solid #eef1f6; }
+.pay-table .num { text-align: right; font-weight: 700; }
+.pay-table tfoot td { font-weight: 800; border-bottom: 0; }
+.pay-kind { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fff4eb; color: #9a3412; }
+.pay-kind.cod { background: #f4f3ff; color: #4a1fb8; }
+.pay-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid #eef1f6; }
+.pay-row:last-child { border-bottom: 0; }
+.pay-receive { border: 2px solid var(--orange, #f97316); }
+.pay-receive .amount { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.pay-btn {
+  min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--orange, #f97316); background: var(--orange, #f97316); color: #1a1205;
+}
+.pay-btn.ghost { border-color: var(--line); background: #fff; color: var(--ink); font-weight: 600; }
+.pay-btn:disabled { border-color: #e4e7ec; background: #f2f4f7; color: #667085; cursor: not-allowed; }
+.pay-empty { color: var(--muted); font-size: 15px; padding: 8px 0; }

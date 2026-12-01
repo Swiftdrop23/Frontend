@@ -37,7 +37,7 @@ describe("Connected delivery flow", () => {
     expect(await screen.findByRole("heading", { name: "Delivery confirmed" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Delivery confirmed" })).toHaveFocus();
     expect(screen.getByText("fixture-tracking")).toBeVisible();
-    expect(confirmDelivery).toHaveBeenCalledExactlyOnceWith(quote.quoteId, recipient, fee);
+    expect(confirmDelivery).toHaveBeenCalledExactlyOnceWith(quote.quoteId, recipient, fee,"CASH");
   });
 
   it("requires renewed acceptance after a changed price and uses the new quote reference", async () => {
@@ -54,7 +54,7 @@ describe("Connected delivery flow", () => {
     await user.click(screen.getByRole("checkbox", { name: /I accept/ }));
     await user.click(screen.getByRole("button", { name: "Confirm delivery" }));
     await screen.findByRole("heading", { name: "Delivery confirmed" });
-    expect(confirmDelivery).toHaveBeenLastCalledWith(revisedQuote.quoteId, recipient, revisedQuote.fee);
+    expect(confirmDelivery).toHaveBeenLastCalledWith(revisedQuote.quoteId, recipient, revisedQuote.fee, "CASH");
   });
 
   it.each([0, undefined])("keeps an uncertain creation frozen for status %s and retries the identical request", async (status) => {
