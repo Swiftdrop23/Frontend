@@ -5,7 +5,7 @@ import AuthLayout from "../../components/AuthLayout";
 import Field from "../../components/Field";
 import type { FieldChange } from "../../components/Field";
 import { registerCustomer } from "../../api/auth";
-import { isEmail, isPhone, isStrong } from "../../utils/validate";
+import { isEmail, isPhone, isStrong, PASSWORD_RULE } from "../../utils/validate";
 import { errMessage } from "../../utils/errors";
 import type { OkResponse } from "../../types";
 import MerchantRegisterForm from "./MerchantRegisterForm";
@@ -15,7 +15,6 @@ type AccountType = "CUSTOMER" | "MERCHANT";
 interface FormConfig {
   submit: (data: Record<string, string>) => Promise<OkResponse>;
   button: string;
-  // fields: [name, label, type, placeholder]
   fields: [name: string, label: string, type: string, placeholder: string][];
 }
 
@@ -39,9 +38,31 @@ export default function Register() {
   const [msg, setMsg] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const cfg = role === "CUSTOMER" ? FORMS.CUSTOMER : undefined;
-  const set = (e: FieldChange) => setV({ ...v, [e.target.name]: e.target.value });
+  function check(name: string, vals: Record<string, string>): string {
+    const value = (vals[name] || "").trim();
+    const field = cfg?.fields.find(([n]) => n === name);
+    if (field && !value) return `${field[1]} is required.`;
+    if (name === "email" && !isEmail(value)) return "Enter a valid email address.";
+    if (name === "phone" && !isPhone(value)) return "Enter a 10-digit number like 0771234567.";
+    if (name === "password" && !isStrong(vals.password || "")) return PASSWORD_RULE;
+    if (name === "confirm" && (!vals.confirm || vals.confirm !== vals.password)) return "Passwords do not match.";
+    return "";
+  }
+  const isValid = (name: string) => !!(v[name] || "").trim() && !check(name, v);
+
+  const set = (e: FieldChange) => {
+    const next = { ...v, [e.target.name]: e.target.value };
+    setV(next);
+    setErrors((current) => {
+      const updated = { ...current };
+      for (const name of Object.keys(current)) {
+        const message = check(name, next);
+        if (message) updated[name] = message; else delete updated[name];
+      }
+      return updated;
+    });
+  };
 
   function pickRole(e: FieldChange) {
     setRole(e.target.value as AccountType | "");
@@ -56,13 +77,10 @@ export default function Register() {
     e.preventDefault();
     if (!cfg) return;
     const er: Record<string, string> = {};
-    cfg.fields.forEach(([name, label]) => {
-      if (!(v[name] || "").trim()) er[name] = `${label} is required.`;
+    [...cfg.fields.map(([name]) => name), "password", "confirm"].forEach((name) => {
+      const message = check(name, v);
+      if (message) er[name] = message;
     });
-    if (!er.email && !isEmail(v.email)) er.email = "Enter a valid email address.";
-    if (!er.phone && !isPhone(v.phone)) er.phone = "Enter a 10-digit number like 0771234567.";
-    if (!isStrong(v.password || "")) er.password = "Use at least 8 characters with letters and numbers.";
-    if (v.confirm !== v.password) er.confirm = "Passwords do not match.";
     setErrors(er);
     setMsg("");
     if (Object.keys(er).length) return;
@@ -102,10 +120,10 @@ export default function Register() {
         {cfg && (
           <>
             {cfg.fields.map(([name, label, type, ph]) => (
-              <Field key={name} label={label} name={name} type={type} placeholder={ph} value={v[name] || ""} onChange={set} error={errors[name]} />
+              <Field key={name} label={label} name={name} type={type} placeholder={ph} value={v[name] || ""} onChange={set} error={errors[name]} valid={isValid(name)}/>
             ))}
-            <div className="password-field"><Field label="Password" name="password" type={showPassword ? "text" : "password"} placeholder="At least 8 characters" autoComplete="new-password" value={v.password || ""} onChange={set} error={errors.password} /><button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button></div>
-            <div className="password-field"><Field label="Confirm password" name="confirm" type={showPassword ? "text" : "password"} placeholder="Re-enter your password" autoComplete="new-password" value={v.confirm || ""} onChange={set} error={errors.confirm} /><button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button></div>
+            <Field label="Password" name="password" type="password" placeholder="Letters, numbers and a symbol" autoComplete="new-password" value={v.password || ""} onChange={set} error={errors.password} valid={isValid("password")}/>
+            <Field label="Confirm password" name="confirm" type="password" placeholder="Re-enter your password" autoComplete="new-password" value={v.confirm || ""} onChange={set} error={errors.confirm} valid={isValid("confirm")} />
             <button className="btn primary" disabled={busy}>{busy ? "Please wait..." : cfg.button}</button>
           </>
         )}

@@ -5,7 +5,7 @@ import type { FieldChange } from "../../components/Field";
 import { changeRole, createUser, listUsers, setUserEnabled, STAFF_ROLES } from "../../api/adminUsers";
 import type { ManagedRole, ManagedUser, NewUser } from "../../api/adminUsers";
 import { getUser } from "../../api/auth";
-import { isEmail, isPhone, isStrong } from "../../utils/validate";
+import { isEmail, isPhone, isStrong, PASSWORD_RULE } from "../../utils/validate";
 import { errMessage } from "../../utils/errors";
 import type { Notice } from "../../types";
 import "./admin.css";
@@ -83,7 +83,7 @@ export default function Users() {
     if (!form.fullName.trim()) er.fullName = "Full name is required.";
     if (!isEmail(form.email)) er.email = "Enter a valid email address.";
     if (form.phone.trim() && !isPhone(form.phone)) er.phone = "Enter a 10-digit number like 0771234567.";
-    if (!isStrong(form.password)) er.password = "Use at least 8 characters with letters and numbers.";
+    if (!isStrong(form.password)) er.password = PASSWORD_RULE;
     setErrors(er);
     if (Object.keys(er).length) return;
     setSaving(true);

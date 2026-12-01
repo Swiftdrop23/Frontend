@@ -35,7 +35,7 @@ describe("Admin user management (Member 1)", () => {
     };
     await user.type(input("fullName"), "New Courier");
     await user.type(input("email"), "new.courier@swiftdrop.test");
-    await user.type(input("password"), "Courier123");
+    await user.type(input("password"), "Courier@123");
     await user.click(screen.getByRole("button", { name: "Create account" }));
 
     const row = (await screen.findByText("new.courier@swiftdrop.test")).closest("tr");

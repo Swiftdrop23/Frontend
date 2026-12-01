@@ -6,7 +6,7 @@ import Field from "../../components/Field";
 import type { FieldChange } from "../../components/Field";
 import { ApiError, registerMerchant } from "../../api/auth";
 import { registerMerchantMock } from "../../api/merchant";
-import { isEmail, isPhone, isStrong } from "../../utils/validate";
+import { isEmail, isPhone, isStrong, PASSWORD_RULE } from "../../utils/validate";
 import { errMessage } from "../../utils/errors";
 
 export default function MerchantRegisterForm() {
@@ -16,29 +16,47 @@ export default function MerchantRegisterForm() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
-  const set = (event: FieldChange) =>
-    setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const REQUIRED: Record<string, string> = {
+    businessName: "Business name",
+    registrationNo: "Business registration number",
+    fullName: "Contact person",
+    email: "Business email",
+    phone: "Business phone",
+    address: "Business address",
+  };
+
+  function check(name: string, vals: Record<string, string>): string {
+    const value = (vals[name] || "").trim();
+    if (REQUIRED[name] && !value) return `${REQUIRED[name]} is required.`;
+    if (name === "email" && !isEmail(value)) return "Enter a valid email address.";
+    if (name === "phone" && !isPhone(value)) return "Enter a 10-digit number like 0771234567.";
+    if (name === "password" && !isStrong(vals.password || "")) return PASSWORD_RULE;
+    if (name === "confirm" && (!vals.confirm || vals.confirm !== vals.password)) return "Passwords do not match.";
+    return "";
+  }
+  const isValid = (name: string) => !!(values[name] || "").trim() && !check(name, values);
+
+  const set = (event: FieldChange) => {
+    const next = { ...values, [event.target.name]: event.target.value };
+    setValues(next);
+    setErrors((current) => {
+      const updated = { ...current };
+      for (const name of Object.keys(current)) {
+        const message = check(name, next);
+        if (message) updated[name] = message; else delete updated[name];
+      }
+      return updated;
+    });
+  };
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
-    const requiredFields: [string, string][] = [
-      ["businessName", "Business name"],
-      ["registrationNo", "Business registration number"],
-      ["fullName", "Contact person"],
-      ["email", "Business email"],
-      ["phone", "Business phone"],
-      ["address", "Business address"],
-    ];
-    requiredFields.forEach(([name, label]) => {
-      if (!(values[name] || "").trim()) nextErrors[name] = `${label} is required.`;
+    [...Object.keys(REQUIRED), "password", "confirm"].forEach((name) => {
+      const message = check(name, values);
+      if (message) nextErrors[name] = message;
     });
-    if (!nextErrors.email && !isEmail(values.email)) nextErrors.email = "Enter a valid email address.";
-    if (!nextErrors.phone && !isPhone(values.phone)) nextErrors.phone = "Enter a 10-digit number like 0771234567.";
-    if (!isStrong(values.password || "")) nextErrors.password = "Use at least 8 characters with letters and numbers.";
-    if (values.confirm !== values.password) nextErrors.confirm = "Passwords do not match.";
 
     setErrors(nextErrors);
     setMessage("");
@@ -114,20 +132,14 @@ export default function MerchantRegisterForm() {
     <AuthLayout title="Merchant registration">
       {message && <div className="notice error" role="alert">{message}</div>}
       <form onSubmit={submit} noValidate>
-        <Field label="Business name" name="businessName" value={values.businessName || ""} onChange={set} error={errors.businessName} />
-        <Field label="Business registration number" name="registrationNo" value={values.registrationNo || ""} onChange={set} error={errors.registrationNo} />
-        <Field label="Contact person" name="fullName" value={values.fullName || ""} onChange={set} error={errors.fullName} />
-        <Field label="Business email" name="email" type="email" value={values.email || ""} onChange={set} error={errors.email} />
-        <Field label="Business phone" name="phone" type="tel" value={values.phone || ""} onChange={set} error={errors.phone} />
-        <Field label="Business address" name="address" value={values.address || ""} onChange={set} error={errors.address} />
-        <div className="password-field">
-          <Field label="Password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={values.password || ""} onChange={set} error={errors.password} />
-          <button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button>
-        </div>
-        <div className="password-field">
-          <Field label="Confirm password" name="confirm" type={showPassword ? "text" : "password"} autoComplete="new-password" value={values.confirm || ""} onChange={set} error={errors.confirm} />
-          <button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button>
-        </div>
+        <Field label="Business name" name="businessName" value={values.businessName || ""} onChange={set} error={errors.businessName} valid={isValid("businessName")}/>
+        <Field label="Business registration number" name="registrationNo" value={values.registrationNo || ""} onChange={set} error={errors.registrationNo} valid={isValid("registrationNo")}/>
+        <Field label="Contact person" name="fullName" value={values.fullName || ""} onChange={set} error={errors.fullName} valid={isValid("fullName")}/>
+        <Field label="Business email" name="email" type="email" value={values.email || ""} onChange={set} error={errors.email} valid={isValid("email")}/>
+        <Field label="Business phone" name="phone" type="tel" value={values.phone || ""} onChange={set} error={errors.phone} valid={isValid("phone")}/>
+        <Field label="Business address" name="address" value={values.address || ""} onChange={set} error={errors.address} valid={isValid("address")}/>
+        <Field label="Password" name="password" type="password" placeholder="Letters, numbers and a symbol" autoComplete="new-password" value={values.password || ""} onChange={set} error={errors.password} valid={isValid("password")}/>
+        <Field label="Confirm password" name="confirm" type="password" placeholder="Re-enter your password" autoComplete="new-password" value={values.confirm || ""} onChange={set} error={errors.confirm} valid={isValid("confirm")}/>
         <button className="btn primary" disabled={busy}>{busy ? "Please wait..." : "Submit application"}</button>
       </form>
       <div className="links"><Link to="/login">Already have an account? Login</Link></div>
