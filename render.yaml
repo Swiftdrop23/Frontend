@@ -1,0 +1,20 @@
+# Render blueprint — SwiftDrop frontend (Vite static site)
+# New > Blueprint > pick this repo > branch: main
+services:
+  - type: web
+    name: swiftdrop-frontend
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      # https://swiftdrop-backend.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
+      # https://swiftdrop-backend.onrender.com/api/v1/courier/deliveries
+      - key: VITE_COURIER_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

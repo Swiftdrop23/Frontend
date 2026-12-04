@@ -1,0 +1,48 @@
+From e3734f64bef1e7fc72bc0a2236e2af588480fb51 Mon Sep 17 00:00:00 2001
+From: Pipuni Piyasooriya <pipuni@swiftdrop.local>
+Date: Sat, 5 Dec 2026 00:35:11 +0530
+Subject: [PATCH] Add Render blueprint and SPA redirect for static hosting
+
+---
+ public/_redirects |  1 +
+ render.yaml       | 20 ++++++++++++++++++++
+ 2 files changed, 21 insertions(+)
+ create mode 100644 public/_redirects
+ create mode 100644 render.yaml
+
+diff --git a/public/_redirects b/public/_redirects
+new file mode 100644
+index 0000000..ad37e2c
+--- /dev/null
++++ b/public/_redirects
+@@ -0,0 +1 @@
++/*    /index.html   200
+diff --git a/render.yaml b/render.yaml
+new file mode 100644
+index 0000000..81a0bf4
+--- /dev/null
++++ b/render.yaml
+@@ -0,0 +1,20 @@
++# Render blueprint — SwiftDrop frontend (Vite static site)
++# New > Blueprint > pick this repo > branch: main
++services:
++  - type: web
++    name: swiftdrop-frontend
++    runtime: static
++    branch: main
++    buildCommand: npm ci && npm run build
++    staticPublishPath: ./dist
++    envVars:
++      # https://swiftdrop-backend.onrender.com/api
++      - key: VITE_API_URL
++        sync: false
++      # https://swiftdrop-backend.onrender.com/api/v1/courier/deliveries
++      - key: VITE_COURIER_API_URL
++        sync: false
++    routes:
++      - type: rewrite
++        source: /*
++        destination: /index.html
+-- 
+2.43.0
+
