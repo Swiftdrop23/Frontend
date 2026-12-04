@@ -34,6 +34,7 @@ describe("Demo Mart shop (Member 10)", () => {
     expect(orderBody.weightKg).toBe(1.2);
     expect(orderBody.recipientEmail).toBe("kamal@example.com");
     expect(orderBody.recipientPhone).toBe("0771234567");
+    expect(orderBody.codAmount).toBe(8900);
   });
 
   it("does not take orders while the shop has no key", async () => {

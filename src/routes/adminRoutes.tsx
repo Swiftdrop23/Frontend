@@ -9,6 +9,7 @@ import DeliveryReport from "../pages/admin/DeliveryReport";
 import MerchantApprovals from "../pages/admin/MerchantApprovals";
 import Users from "../pages/admin/Users";
 import AdminNotifications from "../pages/admin/AdminNotifications";
+import AdminSettlements from "../pages/admin/AdminSettlements";
 
 // Admin pages. Dispatch (unassigned parcels, courier workloads) belongs to the dispatcher, not the admin.
 export const adminRoutes: PageRoute[] = [
@@ -18,6 +19,7 @@ export const adminRoutes: PageRoute[] = [
   { path: "zones-pricing/add-zone", element: <ZoneForm /> },
   { path: "zones-pricing/add-rule/:zoneId?", element: <PricingRuleForm /> },
   { path: "zones-pricing/edit-rule/:ruleId", element: <PricingRuleForm /> },
+  { path: "settlements", element: <AdminSettlements /> },
   { path: "reports", element: <Reports /> },
   { path: "reports/delivery-report", element: <DeliveryReport /> },
   { path: "notifications", element: <AdminNotifications /> },

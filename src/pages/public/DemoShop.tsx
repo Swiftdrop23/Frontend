@@ -2,14 +2,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import "./demoShop.css";
 
-/*
- * Member 10: "Demo Mart", a pretend online shop that shows the merchant integration end to end.
- * A shopper buys here (not on SwiftDrop); on Place order the shop uses its SwiftDrop API key to create the
- * delivery, exactly as a real shop's server would. The shop is connected by pasting the key (Client ID + secret)
- * into the card at the top; VITE_DEMO_SHOP_CLIENT_ID / _SECRET in .env.local still work as a fallback.
- * Demo only: the pasted key lives in this page's memory (gone on refresh). A real shop keeps its key on its server.
- */
-
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api";
 // Optional fallback: a key set once like a server setting (VITE_DEMO_SHOP_CLIENT_ID / _SECRET in .env.local).
 const ENV_KEY = {
@@ -64,6 +56,7 @@ export default function DemoShop() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pay, setPay] = useState<"cod" | "card">("cod");
   const [placed, setPlaced] = useState<{ order: string; tracking: string; name: string; email: string } | null>(null);
   const [key, setKey] = useState(ENV_KEY);
   const [link, setLink] = useState({ clientId: "", clientSecret: "" });
@@ -115,6 +108,7 @@ export default function DemoShop() {
       const order = await postJson("/v1/merchant/orders", {
         externalReference: orderNo, recipientName: form.name.trim(), dropoffAddress: form.address.trim(), weightKg: product.weightKg,
         recipientEmail: form.email.trim(), recipientPhone: form.phone.trim() || undefined,
+        codAmount: pay === "cod" ? product.price : undefined,
       }, token);
       const tracking = String(order.trackingNumber ?? "");
       setPlaced({ order: orderNo, tracking, name: form.name.trim().split(/\s+/)[0], email: form.email.trim() });
@@ -206,6 +200,11 @@ export default function DemoShop() {
                 <input value={form.address} placeholder="12 Temple Road, Kandy" autoComplete="street-address" onChange={(e) => setForm({ ...form, address: e.target.value })} />
               </label>
               <p className="dm-hint">Write the town after a comma so the courier finds you.</p>
+              <fieldset className="dm-pay">
+                <legend>Payment</legend>
+                <label><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /> Cash on delivery: pay the courier when it arrives</label>
+                <label><input type="radio" name="pay" checked={pay === "card"} onChange={() => setPay("card")} /> Card, paid now (demo: nothing is charged)</label>
+              </fieldset>
               {error && <p className="dm-error" role="alert">{error}</p>}
               <div className="dm-row">
                 <button type="submit" className="dm-btn" disabled={busy}>{busy ? "Placing order…" : "Place order"}</button>
@@ -217,6 +216,7 @@ export default function DemoShop() {
               <div className="dm-line"><span>{product.name} × 1</span><span>{money(product.price)}</span></div>
               <div className="dm-line dm-muted"><span>Delivery</span><span>SwiftDrop</span></div>
               <div className="dm-line dm-total"><span>Total</span><span>{money(product.price)}</span></div>
+              <div className="dm-line dm-muted"><span>Payment</span><span>{pay === "cod" ? "Cash on delivery" : "Paid by card"}</span></div>
               <p className="dm-hint">You'll get a SwiftDrop tracking number right away, and an email at every delivery step.</p>
             </aside>
           </section>

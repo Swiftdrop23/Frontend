@@ -49,3 +49,10 @@
 .dm-footer { border-top: 1px solid #E3E7E4; background: #fff; font-size: 13px; color: #4B5753; padding: 18px 0; }
 
 .dm-optional { font-weight: 400; color: #667085; font-size: 12px; }
+
+
+/* Payments part 3: cash on delivery or card */
+.dm-pay { border: 1px solid #CFD6D2; border-radius: 10px; padding: 12px 14px; margin: 4px 0 12px; display: grid; gap: 10px; }
+.dm-pay legend { font-size: 14px; font-weight: 600; padding: 0 4px; }
+.dm-pay label { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; }
+.dm-pay input { width: 18px; height: 18px; margin: 0; accent-color: #0F6E56; }

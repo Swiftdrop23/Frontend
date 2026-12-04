@@ -63,3 +63,9 @@
 .pay-btn.ghost { border-color: var(--line); background: #fff; color: var(--ink); font-weight: 600; }
 .pay-btn:disabled { border-color: #e4e7ec; background: #f2f4f7; color: #667085; cursor: not-allowed; }
 .pay-empty { color: var(--muted); font-size: 15px; padding: 8px 0; }
+
+/* ---- Payments part 3: cash on delivery, settlements --------------------- */
+.pay-collect.cod { background: #f4f3ff; border-color: #d9d6fe; }
+.pay-collect.cod small { color: #4a1fb8; }
+.pay-stat.owe b { color: #b42318; }
+.pay-btn.small { min-height: 36px; padding: 0 12px; font-size: 13px; }
