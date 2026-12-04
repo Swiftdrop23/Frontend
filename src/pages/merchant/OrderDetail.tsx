@@ -72,6 +72,7 @@ export default function OrderDetail() {
           <div className="kv"><span>Recipient</span><b>{order.recipientName}</b></div>
           <div className="kv"><span>Address</span><b>{order.dropoffAddress}</b></div>
           <div className="kv"><span>Weight</span><b>{order.weightKg} kg</b></div>
+          <div className="kv"><span>Payment</span><b>{order.codAmount ? `Cash on delivery · LKR ${Number(order.codAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "Paid by the shopper"}</b></div>
           <div className="kv"><span>Created</span><b>{fmt(order.createdAt)}</b></div>
         </Card>
         <Card title="Delivery progress">

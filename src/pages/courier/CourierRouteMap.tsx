@@ -24,6 +24,7 @@ export default function CourierRouteMap() {
   const [notice, setNotice] = useState<string | null>(null);
   const [fees, setFees] = useState<Record<string, DuePayment>>({});
   const [cashTicked, setCashTicked] = useState<Record<string, boolean>>({});
+  const [cods, setCods] = useState<Record<string, DuePayment>>({});
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [lastSent, setLastSent] = useState<Date | null>(null);
   const watchId = useRef<number | null>(null);
@@ -35,6 +36,7 @@ export default function CourierRouteMap() {
       setError(null);
       const due = await paymentsApi.due().catch(() => [] as DuePayment[]);
       setFees(Object.fromEntries(due.filter((p) => p.kind === "DELIVERY_FEE").map((p) => [p.trackingNumber, p])));
+      setCods(Object.fromEntries(due.filter((p) => p.kind === "COD").map((p) => [p.trackingNumber, p])));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your pickups and drops.");
     }
@@ -111,6 +113,19 @@ export default function CourierRouteMap() {
     }
   }
 
+    async function collectCod(stop: CourierStop, cod: DuePayment) {
+    setBusy(stop.deliveryId); setNotice(null);
+    try {
+      await paymentsApi.collect(cod.paymentId);
+      setNotice(`${money(cod.amount, cod.currency)} collected for ${stop.trackingNumber}. You can now mark it delivered in My Deliveries.`);
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not record the cash.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (error) {
     return <div className="sd-route-empty" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></div>;
   }
@@ -165,6 +180,10 @@ export default function CourierRouteMap() {
           </header>
           <p className="sd-trip-place"><small>Deliver to</small>{stop.recipientName ?? "Recipient"} · {stop.dropoffAddress ?? "Address not recorded"}</p>
           <p className="sd-trip-pin">{stop.dropoff ? "📍 Exact location pinned by the customer" : "No map pin: navigation goes to the town; call the recipient for directions."}</p>
+          <DropOffCod cod={cods[stop.trackingNumber]} outForDelivery={stop.status === "OUT_FOR_DELIVERY"}
+            busy={busy === stop.deliveryId} ticked={Boolean(cashTicked[stop.trackingNumber])}
+            onTick={(on) => setCashTicked((t) => ({ ...t, [stop.trackingNumber]: on }))}
+            onCollect={(cod) => void collectCod(stop, cod)} />
           <div className="sd-route-actions">
             <a className="dropoff" href={navigationUrl(stop.dropoffAddress, stop.dropoff)} target="_blank" rel="noreferrer">Navigate to drop-off</a>
             {stop.recipientPhone && <a className="call" href={telUrl(stop.recipientPhone)}>Call recipient</a>}
@@ -175,12 +194,12 @@ export default function CourierRouteMap() {
     </div>
   );
 }
-/** True while a cash fee is still unpaid and the courier has not ticked that they received it. */
+
 function mustCollect(fee: DuePayment | undefined, ticked: boolean | undefined): boolean {
   return Boolean(fee && fee.method === "CASH" && fee.status === "PENDING" && !ticked);
 }
 
-/** The delivery fee on a pickup card: cash to collect (with a tick box), or already paid. */
+
 function PickupFee({ fee, ticked, onTick }: { fee?: DuePayment; ticked: boolean; onTick: (on: boolean) => void }) {
   if (!fee) return null;
   const amount = money(fee.amount, fee.currency);
@@ -205,6 +224,39 @@ function PickupFee({ fee, ticked, onTick }: { fee?: DuePayment; ticked: boolean;
         <input type="checkbox" checked={ticked} onChange={(e) => onTick(e.target.checked)} />
         <span>I received <strong>{amount}</strong> in cash from the sender.</span>
       </label>
+    </>
+  );
+}
+
+/** Cash on delivery on a drop-off card: the amount, and confirming it once the parcel is out for delivery. */
+function DropOffCod({ cod, outForDelivery, busy, ticked, onTick, onCollect }: {
+  cod?: DuePayment; outForDelivery: boolean; busy: boolean; ticked: boolean;
+  onTick: (on: boolean) => void; onCollect: (cod: DuePayment) => void;
+}) {
+  if (!cod) return null;
+  const amount = money(cod.amount, cod.currency);
+  if (cod.status !== "PENDING") {
+    return <div className="pay-collect paid"><small>Cash on delivery collected</small><b>{amount}</b></div>;
+  }
+  return (
+    <>
+      <div className="pay-collect cod">
+        <small>Collect from the shopper (cash on delivery)</small>
+        <b>{amount}</b>
+      </div>
+      {outForDelivery ? (
+        <>
+          <label className="pay-confirm">
+            <input type="checkbox" checked={ticked} onChange={(e) => onTick(e.target.checked)} />
+            <span>I received <strong>{amount}</strong> in cash from the shopper.</span>
+          </label>
+          <button type="button" className="pay-btn" disabled={!ticked || busy} onClick={() => onCollect(cod)}>
+            {busy ? "Saving…" : "Confirm cash received"}
+          </button>
+        </>
+      ) : (
+        <p className="sd-map-note">Collect this when the parcel is out for delivery.</p>
+      )}
     </>
   );
 }

@@ -159,10 +159,6 @@ export async function setMerchantStatus(id: string, status: MerchantStatus, reje
   return updated;
 }
 
-/* =====================================================================
- * Member 5 — Merchant dashboard: orders & API credentials
- * ===================================================================== */
-
 export interface TrackEvent { status: ParcelStatus; at: string }
 export interface MerchantOrder {
   id: number;
@@ -173,6 +169,7 @@ export interface MerchantOrder {
   status: ParcelStatus;
   createdAt: string;
   events?: TrackEvent[];
+  codAmount?: number | null;
 }
 export interface ApiCredential { id: number; clientId: string; active: boolean; createdAt: string }
 export interface GeneratedCredential { id: number; clientId: string; clientSecret: string }

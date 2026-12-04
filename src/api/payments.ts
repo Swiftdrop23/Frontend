@@ -70,3 +70,60 @@ export function dateTime(value: string | null): string {
   if (!value) return "Never";
   return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
+
+
+// ---- Payments, part 3: settlements with merchants ------------------------------------------------
+
+export interface ReadyOrder {
+  orderId: number;
+  trackingNumber: string;
+  externalReference: string | null;
+  recipientName: string | null;
+  codAmount: number | null;
+  deliveryFee: number;
+}
+
+export interface Settlement {
+  id: number;
+  orders: number;
+  codTotal: number;
+  feeTotal: number;
+  payout: number;
+  settledAt: string;
+}
+
+export interface MerchantSettlements {
+  codTotal: number;
+  feeTotal: number;
+  payout: number;
+  ready: ReadyOrder[];
+  waitingForCash: number;
+  history: Settlement[];
+}
+
+export interface MerchantSettlementRow {
+  merchantId: number;
+  businessName: string;
+  orders: number;
+  codTotal: number;
+  feeTotal: number;
+  payout: number;
+  lastSettledAt: string | null;
+}
+
+export interface AdminSettlements {
+  payoutTotal: number;
+  merchants: MerchantSettlementRow[];
+}
+
+export const settlementsApi = {
+  mine: () => request<MerchantSettlements>("GET", "/merchant/settlements"),
+  overview: () => request<AdminSettlements>("GET", "/admin/settlements"),
+  settle: (merchantId: number, payout: number) =>
+    request<Settlement>("POST", `/admin/settlements/${merchantId}`, { payout }),
+};
+
+/** "SwiftDrop pays LKR 40,800.00" / "Merchant owes LKR 400.00" from the merchant's side. */
+export function payoutLabel(payout: number): string {
+  return payout >= 0 ? `SwiftDrop pays ${money(payout)}` : `Merchant owes ${money(-payout)}`;
+}
