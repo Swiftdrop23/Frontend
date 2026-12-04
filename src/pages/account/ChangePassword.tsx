@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import Field from "../../components/Field";
 import type { FieldChange } from "../../components/Field";
 import { changePassword } from "../../api/users";
-import { isStrong } from "../../utils/validate";
+import { isStrong, PASSWORD_RULE } from "../../utils/validate";
 import { errMessage } from "../../utils/errors";
 import type { Notice } from "../../types";
 import "../../profile.css";
@@ -28,7 +28,7 @@ export default function ChangePassword() {
     e.preventDefault();
     const er: Partial<Fields> = {};
     if (!f.current) er.current = "Enter your current password.";
-    if (!isStrong(f.password)) er.password = "Use at least 8 characters with letters and numbers.";
+    if (!isStrong(f.password)) er.password = PASSWORD_RULE;
     else if (f.password === f.current) er.password = "Choose a password different from the current one.";
     if (f.confirm !== f.password) er.confirm = "Passwords do not match.";
     setErrors(er);
@@ -52,7 +52,7 @@ export default function ChangePassword() {
       {msg && <div className={`notice ${msg.type}`} role="alert">{msg.text}</div>}
       <form onSubmit={save} noValidate>
         <Field label="Current password" name="current" type="password" placeholder="Enter current password" autoComplete="current-password" value={f.current} onChange={set} error={errors.current} />
-        <Field label="New password" name="password" type="password" placeholder="At least 8 characters" autoComplete="new-password" value={f.password} onChange={set} error={errors.password} />
+        <Field label="New password" name="password" type="password" placeholder="Letters, numbers and a symbol" autoComplete="new-password" value={f.password} onChange={set} error={errors.password} />
         <Field label="Confirm new password" name="confirm" type="password" placeholder="Re-enter new password" autoComplete="new-password" value={f.confirm} onChange={set} error={errors.confirm} />
         <p className="hint">Use at least 8 characters with letters and numbers.</p>
         <div className="row">

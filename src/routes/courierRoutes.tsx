@@ -1,11 +1,15 @@
-import Placeholder from "../components/Placeholder";
+import CourierApp from "../features/courier/CourierApp";
+import CourierRouteMap from "../pages/courier/CourierRouteMap";
+import CourierCash from "../pages/courier/CourierCash";
+import CourierNotifications from "../pages/courier/CourierNotifications";
 import { accountRoutes } from "./accountRoutes";
 import type { PageRoute } from "./pageRoute";
 
-// Courier pages. Put your page components in src/pages/courier/ and replace the matching <Placeholder />.
-// Extra pages that are not in the sidebar (e.g. "orders/:id") can be added to this list too.
+
 export const courierRoutes: PageRoute[] = [
-  { path: "deliveries", element: <Placeholder /> },
-  { path: "notifications", element: <Placeholder /> },
+  { path: "deliveries", element: <CourierApp embedded /> },
+  { path: "route-map", element: <CourierRouteMap /> },
+  { path: "cash", element: <CourierCash /> },
+  { path: "notifications", element: <CourierNotifications /> },
   ...accountRoutes("COURIER"),
 ];

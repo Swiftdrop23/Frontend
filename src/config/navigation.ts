@@ -7,16 +7,16 @@ export interface NavConfig {
   items: NavItem[];
 }
 
-const common: NavItem[] = [["Notifications", "notifications"], ["Profile", "profile"]];
+const common: NavItem[] = [["Profile", "profile"]];
 
 export const NAV: Record<Role, NavConfig> = {
-  CUSTOMER: { base: "/customer", items: [["Create Delivery", "create-delivery"], ["Live Tracking", "live-tracking"], ["Delivery History", "delivery-history"], ...common] },
-  MERCHANT: { base: "/merchant", items: [["Orders", "orders"], ["API Keys", "api-keys"], ["Webhooks", "webhooks"], ...common] },
-  COURIER: { base: "/courier", items: [["My Deliveries", "deliveries"], ...common] },
-  DISPATCHER: { base: "/dispatcher", items: [["Unassigned Parcels", "unassigned-parcels"], ["Courier Workloads", "courier-workloads"], ...common] },
+  CUSTOMER: { base: "/customer", items: [["Create Delivery", "create-delivery"], ["Live Tracking", "live-tracking"], ["Delivery History", "delivery-history"], ["Cancel Delivery", "cancel-delivery"], ...common] },
+  MERCHANT: { base: "/merchant", items: [["Orders", "orders"],["Settlements", "settlements"], ["Connect shop", "api-keys"], ["Delivery updates", "webhooks"], ...common] },
+  COURIER: { base: "/courier", items: [["My Deliveries", "deliveries"], ["Pickups & Drops", "route-map"],["My Cash", "cash"], ...common] },
+  DISPATCHER: { base: "/dispatcher", items: [["Unassigned Parcels", "unassigned-parcels"], ["Courier Workloads", "courier-workloads"],["Courier Cash", "courier-cash"], ...common] },
   ADMIN: {
     base: "/admin",
-    items: [["Unassigned Parcels", "unassigned-parcels"], ["Courier Workloads", "courier-workloads"], ["Users", "users"], ["Merchant Approvals", "merchant-approvals"], ["Zones & Pricing", "zones-pricing"], ["Reports", "reports"], ...common],
+    items: [["Zones & Pricing", "zones-pricing"], ["Reports", "reports"], ["Users", "users"], ["Merchant Approvals", "merchant-approvals"],["Settlements", "settlements"], ["Failed Webhooks", "failed-webhooks"], ...common],
   },
 };
 
