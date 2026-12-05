@@ -1,7 +1,8 @@
 /* Payments, part 1 (cash): customer payment choice, courier cash, dispatcher courier cash. */
 
 /* ---- Customer: payment method cards on the Review step ---------------- */
-.pay-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+/* The Review step floats its fieldset legend, so these must start on a new line. */
+.pay-choice { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 8px; }
 .pay-option {
   display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 16px;
   border: 2px solid var(--line-soft, #e8ebf2); border-radius: 14px; background: #fff;
@@ -19,7 +20,7 @@
 .pay-option strong { font-size: 16px; }
 .pay-option span.pay-desc { font-size: 14px; line-height: 1.55; color: var(--muted); }
 .pay-tag { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 600; }
-.pay-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid #efd3ad; border-radius: 12px; background: #fff8ed; color: #75430d; font-size: 14px; line-height: 1.6; }
+.pay-note { clear: both; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid #efd3ad; border-radius: 12px; background: #fff8ed; color: #75430d; font-size: 14px; line-height: 1.6; }
 
 /* ---- Courier: amount to collect on a pickup card ----------------------- */
 .pay-collect { display: flex; flex-direction: column; gap: 4px; padding: 14px; margin: 10px 0; border-radius: 12px; background: #fff8ed; border: 1px solid #efd3ad; }
