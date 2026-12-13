@@ -1,4 +1,4 @@
-# SwiftDrop — Frontend
+# SwiftDrop - Frontend
 
 React single-page app for **SwiftDrop, a Parcel Delivery & Courier Management System** (Enterprise Application Development group assignment, 10 members).
 
@@ -12,7 +12,7 @@ React single-page app for **SwiftDrop, a Parcel Delivery & Courier Management Sy
 | Build | Vite 8 |
 | Tests | Vitest + Testing Library |
 | Maps | Leaflet (OpenStreetMap) |
-| CI | GitHub Actions — `npm run build` and the full test suite on every push and pull request |
+| CI | GitHub Actions - `npm run build` and the full test suite on every push and pull request |
 
 ## Portals
 
