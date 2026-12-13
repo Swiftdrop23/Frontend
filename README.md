@@ -2,6 +2,8 @@
 
 React single-page app for **SwiftDrop, a Parcel Delivery & Courier Management System** (Enterprise Application Development group assignment, 10 members).
 
+🌐 **Live Demo:** [frontend-rbm7.netlify.app](https://frontend-rbm7.netlify.app/login)
+
 - Frontend repository: <https://github.com/Swiftdrop23/Frontend>
 - Backend repository: <https://github.com/Swiftdrop23/Backend>
 
@@ -13,6 +15,15 @@ React single-page app for **SwiftDrop, a Parcel Delivery & Courier Management Sy
 | Tests | Vitest + Testing Library |
 | Maps | Leaflet (OpenStreetMap) |
 | CI | GitHub Actions - `npm run build` and the full test suite on every push and pull request |
+| Hosting | Netlify (frontend), Railway (backend) |
+
+## Live Demo
+
+Try the deployed app here: **[frontend-rbm7.netlify.app](https://frontend-rbm7.netlify.app/login)**
+
+Sign in with one of the [demo accounts](#demo-accounts) below to explore each role's portal. You can also open the public pages without logging in: `/track/:trackingNumber`, `/quote` and `/demo-shop`.
+
+> **Note:** The backend runs on Railway's free/trial plan, so the first request after a period of inactivity may take a little longer while the service wakes up.
 
 ## Portals
 
@@ -50,6 +61,8 @@ VITE_DEMO_SHOP_CLIENT_SECRET=<client secret>
 
 Without `VITE_API_URL` the app runs on mock data, which is how the unit tests run. Restart the dev server after changing `.env.local`.
 
+For the deployed build, the API URL is set through environment variables in Netlify, pointing to the Railway backend.
+
 **Never commit `.env.local` or any API key.**
 
 ## Run
@@ -67,6 +80,13 @@ Open <http://localhost:5173>. Keep this port: the backend only accepts browser r
 npm run build                 # TypeScript check + production build
 npx vitest run --maxWorkers=2 # unit tests (rename .env.local away first, so mock mode is used)
 ```
+
+## Hosting
+
+| Part | Platform |
+|---|---|
+| Frontend | [Netlify](https://frontend-rbm7.netlify.app/login) |
+| Backend | Railway (see the [backend repository](https://github.com/Swiftdrop23/Backend)) |
 
 ## Demo accounts
 
@@ -123,14 +143,4 @@ Shared rules for the team:
 | 1 | Ranadheera D.O. | Auth, users and security |
 | 2 | Methmini S.W.P. | Delivery requests, quotes and confirmation |
 | 3 | Piyasooriya S.P.T. | Tracking, status history and receipts |
-| 4 | Abeywardhana L.K.I.N. | Merchant registration and approval |
-| 5 | Herath H.M.I.U. | Merchant dashboard, orders and API keys |
-| 6 | Wickramasinghe W.A.S.W. | Admin zones, pricing and reports |
-| 7 | Shanali A.L.A.A. | Courier deliveries and proof of delivery |
-| 8 | Jagoda G.C.G. | Dispatcher assignment and workloads |
-| 9 | Naranpanawa H.M.R.R. | Notifications, webhooks and events |
-| 10 | Dilshari P.D.M. | Platform, DevOps, UI system, integration and the AI assistant |
-
-## Use of AI tools
-
-AI assistants were used during development for code review, boilerplate, test scaffolding and documentation. Every suggestion was read, adapted and tested by the team before being committed, and all design decisions, page structure and business rules are the team's own.
+| 4 | Abeywardhana
